@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-4 col-lg-4"> <!-- Mengatur lebar konten menjadi 30% -->
+            <!-- Detail Buku -->
+            <div class="card mb-4">
+                <img alt="{{ book.judul }}" class="card-img-top img-fluid" src="{{ book.gambar.url }}" />
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">
+                        {{ book.judul }} | {{ book.pengarang }} | {{ book.tanggal_rilis|date:"d-m-Y" }}
+                    </h5>
+                    <p class="card-text">
+                        {{ book.sinopsis }}
+                        <br/>
+                        <strong>ISBN:</strong> {{ book.isbn }} | 
+                        <strong>Halaman:</strong> {{ book.jumlah_halaman }} | 
+                        <strong>Penerbit:</strong> {{ book.publisher.nama }}
+                    </p>
+                </div>
+            </div>
+
+            {% if error%}
+             {{error}}
+            {% endif %}
+            
+            <!-- Form Review -->
+            <div class="mt-4">
+                <h4>Tambah Review</h4>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_nama" class="form-label">Nama Anda</label>
+                        <input type="text" name="nama" id="id_nama" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_keterangan" class="form-label">Komentar</label>
+                        <textarea name="keterangan" id="id_keterangan" class="form-control"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_rating" class="form-label">Rating</label>
+                        <div class="d-flex align-items-center">
+                            <input type="range" name="rating" id="id_rating" class="form-range" min="1" 
+                            max="5" value="3" oninput="this.nextElementSibling.value = this.value">
+                            <output>3</output>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Kirim Review</button>
+                </form>
+            </div>
+
+                        <!-- Reviews -->
+                        <div class="mt-4">
+                          <h4>Reviews</h4>
+                          {% for review in reviews %}
+                              <div class="card mb-3">
+                                  <div class="card-body">
+                                      <h5 class="card-title">{{ review.nama }}</h5>
+                                      <p class="card-text">{{ review.keterangan }}</p>
+                                      <p>
+                                          <strong>Rating:{{review.rating}}</strong> 
+                                      </p>
+                                  </div>
+                              </div>
+                          {% empty %}
+                              <p class="text-muted">Belum ada review untuk buku ini.</p>
+                          {% endfor %}
+                      </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
